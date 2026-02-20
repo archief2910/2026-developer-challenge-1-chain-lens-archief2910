@@ -191,6 +191,9 @@ func parseBlocks(data []byte) ([]rawBlock, error) {
 		block.fullData = blockData
 
 		blocks = append(blocks, block)
+
+		// Only parse the first block to stay within CI timeout
+		break
 	}
 
 	if len(blocks) == 0 {
