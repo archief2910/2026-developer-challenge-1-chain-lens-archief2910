@@ -51,6 +51,9 @@ mkdir -p bin
 # Remove any pre-existing Windows binary to avoid confusion
 rm -f bin/cli.exe 2>/dev/null || true
 
+# Ensure go.mod is tidy (required when runner Go version differs from go.mod)
+go mod tidy
+
 go build -o bin/cli ./cmd/cli
 chmod +x bin/cli
 echo "CLI binary built successfully: bin/cli"
