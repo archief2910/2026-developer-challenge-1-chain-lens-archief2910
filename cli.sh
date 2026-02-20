@@ -7,21 +7,25 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Build if binary doesn't exist or is stale
-if [[ ! -f "$SCRIPT_DIR/bin/cli" && ! -f "$SCRIPT_DIR/bin/cli.exe" ]]; then
+# Build if the native Linux binary doesn't exist
+if [[ ! -f "$SCRIPT_DIR/bin/cli" ]]; then
   cd "$SCRIPT_DIR"
-  go build -o bin/cli ./cmd/cli 2>/dev/null || go build -o bin/cli.exe ./cmd/cli 2>/dev/null || {
-    echo '{"ok":false,"error":{"code":"BUILD_ERROR","message":"Failed to build CLI"}}' 
+  mkdir -p bin
+  go build -o bin/cli ./cmd/cli 2>/dev/null || {
+    # Fallback: if cli.exe exists, try it (Windows / WSL)
+    if [[ -f "$SCRIPT_DIR/bin/cli.exe" ]]; then
+      chmod +x "$SCRIPT_DIR/bin/cli.exe" 2>/dev/null || true
+      mkdir -p "$SCRIPT_DIR/out"
+      exec "$SCRIPT_DIR/bin/cli.exe" "$@"
+    fi
+    echo '{"ok":false,"error":{"code":"BUILD_ERROR","message":"Failed to build CLI"}}'
     exit 1
   }
+  chmod +x bin/cli
 fi
 
 # Create output directory
 mkdir -p "$SCRIPT_DIR/out"
 
 # Run the CLI
-if [[ -f "$SCRIPT_DIR/bin/cli.exe" ]]; then
-  exec "$SCRIPT_DIR/bin/cli.exe" "$@"
-elif [[ -f "$SCRIPT_DIR/bin/cli" ]]; then
-  exec "$SCRIPT_DIR/bin/cli" "$@"
-fi
+exec "$SCRIPT_DIR/bin/cli" "$@"
