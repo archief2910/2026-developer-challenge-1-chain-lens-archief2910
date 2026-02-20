@@ -1,0 +1,10 @@
+Processing 78 blocks from blk05051.dat...
+  Block 10/78
+  Block 20/78
+  Block 30/78
+  Block 40/78
+  Block 50/78
+  Block 60/78
+  Block 70/78
+  Block 78/78
+Done. Wrote 78 block files to out/

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chain Lens — Bitcoin Transaction Visualizer</title>
+    <meta name="description"
+        content="Visualize and analyze Bitcoin transactions with clear diagrams, fee breakdowns, and plain-English explanations.">
+    <!-- System fonts — no external internet dependency (requirement #5) -->
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2233;
+            --bg-card-hover: #1f2b3f;
+            --glass: rgba(26, 34, 51, 0.7);
+            --glass-border: rgba(99, 102, 241, 0.15);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --green: #22c55e;
+            --green-dim: rgba(34, 197, 94, 0.15);
+            --red: #ef4444;
+            --red-dim: rgba(239, 68, 68, 0.15);
+            --orange: #f59e0b;
+            --orange-dim: rgba(245, 158, 11, 0.15);
+            --cyan: #06b6d4;
+            --cyan-dim: rgba(6, 182, 212, 0.15);
+            --pink: #ec4899;
+            --pink-dim: rgba(236, 72, 153, 0.15);
+            --purple: #a855f7;
+            --purple-dim: rgba(168, 85, 247, 0.15);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.06));
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin: 1.5rem 2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .tab:hover {
+            color: var(--text-secondary);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 3rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Input area */
+        .input-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .input-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        textarea,
+        input[type="file"] {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        textarea:focus,
+        input[type="file"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Results */
+        .results {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Story section */
+        .story-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .story-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .story-card.what::before {
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+        }
+
+        .story-card.who::before {
+            background: linear-gradient(90deg, var(--green), var(--cyan));
+        }
+
+        .story-card.cost::before {
+            background: linear-gradient(90deg, var(--orange), var(--pink));
+        }
+
+        .story-card.risk::before {
+            background: linear-gradient(90deg, var(--red), var(--orange));
+        }
+
+        .story-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .story-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .story-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .story-desc {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        /* Flow diagram */
+        .flow-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .flow-header {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flow-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 2rem;
+            min-width: fit-content;
+        }
+
+        .flow-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-width: 280px;
+        }
+
+        .flow-col-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-sm);
+            padding: 0.875rem 1rem;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .flow-item:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateX(2px);
+        }
+
+        .flow-item.input {
+            border-left: 3px solid var(--cyan);
+        }
+
+        .flow-item.output {
+            border-left: 3px solid var(--green);
+        }
+
+        .flow-item.fee {
+            border-left: 3px solid var(--orange);
+            background: var(--orange-dim);
+        }
+
+        .flow-item-value {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-item-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flow-item-addr {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            margin-top: 0.25rem;
+        }
+
+        .flow-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 2rem;
+            min-width: 40px;
+            align-self: center;
+        }
+
+        /* Script type badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-p2wpkh {
+            background: var(--cyan-dim);
+            color: var(--cyan);
+        }
+
+        .badge-p2wsh {
+            background: var(--purple-dim);
+            color: var(--purple);
+        }
+
+        .badge-p2tr {
+            background: var(--green-dim);
+            color: var(--green);
+        }
+
+        .badge-p2pkh {
+            background: var(--orange-dim);
+            color: var(--orange);
+        }
+
+        .badge-p2sh {
+            background: var(--pink-dim);
+            color: var(--pink);
+        }
+
+        .badge-op_return {
+            background: var(--red-dim);
+            color: var(--red);
+        }
+
+        .badge-unknown {
+            background: rgba(100, 116, 139, 0.15);
+            color: var(--text-muted);
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        /* Warning cards */
+        .warnings {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .warning-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+        }
+
+        .warning-item.HIGH_FEE {
+            background: var(--red-dim);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .warning-item.DUST_OUTPUT {
+            background: var(--orange-dim);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .warning-item.UNKNOWN_OUTPUT_SCRIPT {
+            background: rgba(100, 116, 139, 0.1);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .warning-item.RBF_SIGNALING {
+            background: var(--purple-dim);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .warning-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .warning-text {
+            color: var(--text-secondary);
+        }
+
+        .warning-code {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* SegWit savings bar */
+        .segwit-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .segwit-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .segwit-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .segwit-bar-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            min-width: 110px;
+            font-weight: 500;
+        }
+
+        .segwit-bar-track {
+            flex: 1;
+            height: 28px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .segwit-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: width 0.8s ease;
+        }
+
+        .segwit-bar-fill.actual {
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+        }
+
+        .segwit-bar-fill.legacy {
+            background: linear-gradient(90deg, var(--orange), var(--red));
+        }
+
+        .savings-pct {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Technical details */
+        .tech-toggle {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            user-select: none;
+        }
+
+        .tech-toggle:hover {
+            color: var(--text-secondary);
+        }
+
+        .tech-content {
+            display: none;
+            margin-top: 0.5rem;
+        }
+
+        .tech-content.open {
+            display: block;
+        }
+
+        .tech-detail {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tech-detail pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .tech-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Block overview */
+        .block-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .block-tx-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 0.875rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .block-tx-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--glass-border);
+        }
+
+        .block-tx-item .txid-short {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+        }
+
+        .block-tx-item .tx-fee {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .block-tx-expand {
+            display: none;
+            padding: 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            background: var(--glass);
+            margin-top: -0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .block-tx-expand.open {
+            display: block;
+        }
+
+        /* Tooltips */
+        .tooltip-trigger {
+            position: relative;
+            border-bottom: 1px dotted var(--text-muted);
+            cursor: help;
+        }
+
+        .tooltip-trigger:hover .tooltip-box {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .tooltip-box {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            width: max-content;
+            max-width: 280px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+            z-index: 50;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            line-height: 1.5;
+        }
+
+        /* File upload area */
+        .upload-area {
+            border: 2px dashed rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.06);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Error display */
+        .error-box {
+            background: var(--red-dim);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            color: var(--red);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Example buttons */
+        .examples {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .example-btn {
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .example-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .flow-layout {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            .story-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <span class="logo-icon">🔗</span>
+        <span class="logo">Chain Lens</span>
+        <span class="header-subtitle">Bitcoin Transaction Visualizer</span>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="tx" id="tab-tx">🔍 Transaction</div>
+        <div class="tab" data-tab="block" id="tab-block">📦 Block</div>
+    </div>
+
+    <div class="container">
+        <!-- Transaction Tab -->
+        <div class="tab-content active" id="content-tx">
+            <div class="input-section">
+                <div class="card">
+                    <div class="card-title">📋 Load Transaction</div>
+                    <div class="input-group">
+                        <label class="input-label">Paste fixture JSON (with raw_tx and prevouts)</label>
+                        <textarea id="tx-input" rows="6"
+                            placeholder='{"raw_tx": "0100...", "prevouts": [...]}'></textarea>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-analyze" onclick="analyzeTx()">
+                                🔍 Analyze Transaction
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearTxResults()">Clear</button>
+                        </div>
+                        <div class="input-label" style="margin-top:0.25rem">Or try an example:</div>
+                        <div class="examples" id="examples-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="tx-results"></div>
+        </div>
+
+        <!-- Block Tab -->
+        <div class="tab-content" id="content-block">
+            <div class="input-section">
+                <div class="card">
+                    <div class="card-title">📦 Upload Block Files</div>
+                    <div style="display:grid; gap:1rem; grid-template-columns: repeat(3, 1fr);">
+                        <div class="input-group">
+                            <label class="input-label">blk*.dat</label>
+                            <input type="file" id="file-blk" accept=".dat">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">rev*.dat</label>
+                            <input type="file" id="file-rev" accept=".dat">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">xor.dat</label>
+                            <input type="file" id="file-xor" accept=".dat">
+                        </div>
+                    </div>
+                    <div class="btn-row" style="margin-top:1rem">
+                        <button class="btn btn-primary" id="btn-block" onclick="analyzeBlock()">
+                            📦 Analyze Block
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="block-results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Tooltips data
+        const TOOLTIPS = {
+            input: "An input references a previous transaction's output (UTXO) that is being spent. Think of it as the \"source of funds.\"",
+            output: "An output defines a new destination for Bitcoin. It locks funds with a script that only the recipient can unlock.",
+            fee: "The fee is the difference between total inputs and total outputs. Miners collect this as payment for processing the transaction.",
+            feerate: "Fee rate (sat/vB) measures how much you're paying per unit of transaction size. Higher fee rates get faster confirmation.",
+            vbytes: "Virtual bytes (vB) measure transaction \"weight\" after the SegWit discount. Witness data counts at 1/4 the weight of other data.",
+            weight: "Weight units (WU) are the raw size metric: non-witness bytes × 4 + witness bytes. 1 vB = 4 WU.",
+            segwit: "Segregated Witness (SegWit) separates signature data from the transaction, allowing a size discount and fixing malleability.",
+            txid: "Transaction ID — a unique 256-bit hash that identifies this transaction. Used to reference it in future transactions.",
+            wtxid: "Witness Transaction ID — like txid but includes witness data. For non-SegWit transactions, wtxid equals txid.",
+            rbf: "Replace-By-Fee allows a transaction to be replaced with a higher-fee version before confirmation, using nSequence < 0xFFFFFFFE.",
+            opreturn: "OP_RETURN outputs store arbitrary data on the blockchain. They are provably unspendable (zero value).",
+            locktime: "Locktime prevents a transaction from being included in a block until a certain block height or time has passed.",
+            p2wpkh: "Pay-to-Witness-Public-Key-Hash: A native SegWit address type (starts with bc1q). Most common, cheapest to spend.",
+            p2wsh: "Pay-to-Witness-Script-Hash: A native SegWit script address. Used for multisig and complex scripts.",
+            p2tr: "Pay-to-Taproot: The newest address type (starts with bc1p). Offers best privacy and flexibility with Schnorr signatures.",
+            p2pkh: "Pay-to-Public-Key-Hash: Legacy address type (starts with 1). The original Bitcoin address format.",
+            p2sh: "Pay-to-Script-Hash: Wraps complex scripts behind a simple hash (starts with 3). Often used for multisig.",
+            dust: "A dust output is too small to be economically spent — the fee to spend it would exceed its value (< 546 sats)."
+        };
+
+        function tt(term, label) {
+            const tip = TOOLTIPS[term] || term;
+            return `<span class="tooltip-trigger">${label || term}<span class="tooltip-box">${tip}</span></span>`;
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('content-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Format satoshis
+        function formatSats(sats) {
+            if (sats === undefined || sats === null) return '?';
+            const btc = sats / 100000000;
+            if (btc >= 0.001) return btc.toFixed(8).replace(/0+$/, '').replace(/\.$/, '') + ' BTC';
+            return sats.toLocaleString() + ' sats';
+        }
+
+        function formatNumber(n) {
+            if (n === undefined || n === null) return '?';
+            return n.toLocaleString();
+        }
+
+        function truncAddr(addr) {
+            if (!addr) return 'Unknown';
+            if (addr.length > 20) return addr.slice(0, 10) + '...' + addr.slice(-8);
+            return addr;
+        }
+
+        function scriptBadge(type) {
+            const cls = {
+                p2wpkh: 'badge-p2wpkh', p2wsh: 'badge-p2wsh', p2tr: 'badge-p2tr',
+                p2pkh: 'badge-p2pkh', p2sh: 'badge-p2sh', op_return: 'badge-op_return',
+                'p2sh-p2wpkh': 'badge-p2sh', 'p2sh-p2wsh': 'badge-p2sh',
+                p2tr_keypath: 'badge-p2tr', p2tr_scriptpath: 'badge-p2tr'
+            }[type] || 'badge-unknown';
+            return `<span class="badge ${cls}">${type || 'unknown'}</span>`;
+        }
+
+        // Load examples
+        async function loadExamples() {
+            const fixtures = [
+                'tx_legacy_p2pkh', 'tx_legacy_p2sh_p2wsh', 'tx_multi_input_legacy',
+                'tx_segwit_p2wpkh_p2tr', 'multi_input_segwit', 'prevouts_unordered',
+                'segwit_nested_scriptsig_empty_witness_item'
+            ];
+            const list = document.getElementById('examples-list');
+            fixtures.forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'example-btn';
+                btn.textContent = name.replace('tx_', '').replace(/_/g, ' ');
+                btn.onclick = () => loadExample(name);
+                list.appendChild(btn);
+            });
+        }
+
+        async function loadExample(name) {
+            try {
+                const resp = await fetch(`/fixtures/transactions/${name}.json`);
+                if (!resp.ok) {
+                    // Try to load from the API by reading the file content - we'll just paste a note
+                    document.getElementById('tx-input').value = `Could not load example (fixture files not served). Paste fixture JSON manually.`;
+                    return;
+                }
+                const text = await resp.text();
+                document.getElementById('tx-input').value = text;
+            } catch (e) {
+                document.getElementById('tx-input').value = `Error loading example: ${e.message}`;
+            }
+        }
+
+        // Analyze transaction
+        async function analyzeTx() {
+            const btn = document.getElementById('btn-analyze');
+            const input = document.getElementById('tx-input').value.trim();
+            if (!input) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+
+            try {
+                let json;
+                try { json = JSON.parse(input); } catch (e) {
+                    throw new Error('Invalid JSON: ' + e.message);
+                }
+
+                const resp = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(json)
+                });
+
+                const result = await resp.json();
+                if (!result.ok) {
+                    throw new Error(result.error?.message || 'Analysis failed');
+                }
+
+                renderTxResults(result);
+            } catch (e) {
+                document.getElementById('tx-results').innerHTML = `<div class="error-box">⚠️ ${e.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Analyze Transaction';
+            }
+        }
+
+        function clearTxResults() {
+            document.getElementById('tx-results').innerHTML = '';
+            document.getElementById('tx-input').value = '';
+        }
+
+        // Render transaction results
+        function renderTxResults(data) {
+            const el = document.getElementById('tx-results');
+            const d = data;
+
+            const totalIn = d.vin?.reduce((s, v) => s + (v.prevout?.value_sats || 0), 0) || 0;
+            const totalOut = d.vout?.reduce((s, v) => s + (v.value_sats || 0), 0) || 0;
+            const fee = d.fee_sats || 0;
+            const feeRate = d.fee_rate_sat_vb || 0;
+            const numIn = d.vin?.length || 0;
+            const numOut = d.vout?.length || 0;
+            const warnings = d.warnings || [];
+            const isSegwit = d.segwit || false;
+            const segwitSavings = d.segwit_savings;
+
+            let html = '<div class="results">';
+
+            // Story cards
+            html += '<div class="story-grid">';
+            html += `<div class="story-card what">
+    <div class="story-icon">📝</div>
+    <div class="story-title">What happened?</div>
+    <div class="story-value">${numIn} → ${numOut}</div>
+    <div class="story-desc">${numIn} ${tt('input', 'input')}${numIn !== 1 ? 's' : ''} were spent to create ${numOut} new ${tt('output', 'output')}${numOut !== 1 ? 's' : ''}.
+      ${isSegwit ? '⚡ Uses ' + tt('segwit', 'SegWit') + ' for reduced fees.' : '📜 Legacy transaction (no SegWit discount).'}</div>
+  </div>`;
+
+            html += `<div class="story-card who">
+    <div class="story-icon">👥</div>
+    <div class="story-title">Who paid whom?</div>
+    <div class="story-value">${formatSats(totalIn)}</div>
+    <div class="story-desc">Total value moved. ${numOut > 1 ? 'Split across ' + numOut + ' recipients.' : 'Sent to 1 recipient.'}</div>
+  </div>`;
+
+            html += `<div class="story-card cost">
+    <div class="story-icon">💰</div>
+    <div class="story-title">What did it cost?</div>
+    <div class="story-value">${formatSats(fee)}</div>
+    <div class="story-desc">${tt('fee', 'Fee')} of ${formatNumber(fee)} sats at ${feeRate.toFixed(2)} ${tt('feerate', 'sat/vB')}. 
+      ${tt('vbytes', d.vbytes + ' vB')} size, ${tt('weight', d.weight + ' WU')} weight.</div>
+  </div>`;
+
+            html += `<div class="story-card risk">
+    <div class="story-icon">${warnings.length > 0 ? '⚠️' : '✅'}</div>
+    <div class="story-title">Any risks?</div>
+    <div class="story-value">${warnings.length > 0 ? warnings.length + ' warning' + (warnings.length > 1 ? 's' : '') : 'None'}</div>
+    <div class="story-desc">${warnings.length > 0 ? warnings.map(w => w.code).join(', ') : 'No issues detected in this transaction.'}</div>
+  </div>`;
+            html += '</div>';
+
+            // Flow diagram
+            html += `<div class="flow-container">
+    <div class="flow-header">⛓️ Value Flow</div>
+    <div class="flow-layout">
+      <div class="flow-column">
+        <div class="flow-col-label">Inputs (spent)</div>`;
+
+            (d.vin || []).forEach((inp, i) => {
+                const val = inp.prevout?.value_sats;
+                const addr = inp.prevout?.address;
+                const stype = inp.script_type || '';
+                html += `<div class="flow-item input">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="flow-item-value">${formatSats(val)}</div>
+        ${scriptBadge(stype)}
+      </div>
+      <div class="flow-item-addr">${inp.address || addr || 'Unknown'}</div>
+      <div class="flow-item-label">#${i} · ${inp.txid ? inp.txid.slice(0, 12) + '...:' + inp.vout : ''}</div>
+    </div>`;
+            });
+
+            html += `</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-column">
+        <div class="flow-col-label">Outputs (created)</div>`;
+
+            (d.vout || []).forEach((out, i) => {
+                const stype = out.script_type || '';
+                html += `<div class="flow-item output">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="flow-item-value">${formatSats(out.value_sats)}</div>
+        ${scriptBadge(stype)}
+      </div>
+      <div class="flow-item-addr">${out.address || (stype === 'op_return' ? 'OP_RETURN (data)' : 'Unknown')}</div>
+      <div class="flow-item-label">Output #${i}</div>
+    </div>`;
+            });
+
+            // Fee bar
+            html += `<div class="flow-item fee">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="flow-item-value">${formatSats(fee)}</div>
+      <span class="badge" style="background:var(--orange-dim);color:var(--orange)">MINER FEE</span>
+    </div>
+    <div class="flow-item-label">Fee goes to the miner who includes this tx in a block</div>
+  </div>`;
+
+            html += '</div></div></div>';
+
+            // Stats
+            html += `<div class="stats-grid">
+    <div class="stat-item"><div class="stat-label">${tt('txid', 'TXID')}</div><div class="stat-value mono" style="font-size:0.72rem;word-break:break-all">${d.txid || '?'}</div></div>
+    <div class="stat-item"><div class="stat-label">Version</div><div class="stat-value">${d.version || '?'}</div></div>
+    <div class="stat-item"><div class="stat-label">Size</div><div class="stat-value">${formatNumber(d.size_bytes)} bytes</div></div>
+    <div class="stat-item"><div class="stat-label">${tt('vbytes', 'Virtual Size')}</div><div class="stat-value">${formatNumber(d.vbytes)} vB</div></div>
+    <div class="stat-item"><div class="stat-label">${tt('weight', 'Weight')}</div><div class="stat-value">${formatNumber(d.weight)} WU</div></div>
+    <div class="stat-item"><div class="stat-label">${tt('locktime', 'Locktime')}</div><div class="stat-value">${d.locktime_type || 'none'} ${d.locktime_value ? '(' + d.locktime_value + ')' : ''}</div></div>
+    <div class="stat-item"><div class="stat-label">${tt('rbf', 'RBF Signaling')}</div><div class="stat-value">${d.rbf_signaling ? '✅ Yes' : '❌ No'}</div></div>
+    <div class="stat-item"><div class="stat-label">${tt('segwit', 'SegWit')}</div><div class="stat-value">${isSegwit ? '✅ Yes' : '❌ No'}</div></div>
+  </div>`;
+
+            // Warnings
+            if (warnings.length > 0) {
+                html += '<div class="card" style="margin-bottom:1.5rem"><div class="card-title">⚠️ Warnings</div><div class="warnings">';
+                const warnIcons = { HIGH_FEE: '🔥', DUST_OUTPUT: '🧹', UNKNOWN_OUTPUT_SCRIPT: '❓', RBF_SIGNALING: '🔄' };
+                const warnDesc = {
+                    HIGH_FEE: 'This transaction pays an unusually high fee. Double-check before broadcasting.',
+                    DUST_OUTPUT: 'Contains a tiny output that may cost more to spend than it\'s worth.',
+                    UNKNOWN_OUTPUT_SCRIPT: 'One or more outputs use an unrecognized script type.',
+                    RBF_SIGNALING: 'This transaction signals it can be replaced with a higher-fee version before confirmation.'
+                };
+                warnings.forEach(w => {
+                    html += `<div class="warning-item ${w.code}">
+        <span class="warning-icon">${warnIcons[w.code] || '⚠️'}</span>
+        <div><span class="warning-code">${w.code}</span> <span class="warning-text">— ${w.message || warnDesc[w.code] || ''}</span></div>
+      </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // SegWit savings
+            if (segwitSavings) {
+                const maxWeight = Math.max(segwitSavings.weight_actual, segwitSavings.weight_if_legacy);
+                const actualPct = (segwitSavings.weight_actual / maxWeight * 100);
+                const legacyPct = (segwitSavings.weight_if_legacy / maxWeight * 100);
+                html += `<div class="card segwit-container" style="margin-bottom:1.5rem">
+      <div class="card-title">⚡ ${tt('segwit', 'SegWit Savings')}</div>
+      <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1rem">
+        <div><span class="savings-pct">${segwitSavings.savings_pct}%</span> <span style="color:var(--text-muted)">weight saved</span></div>
+        <div style="font-size:0.8rem;color:var(--text-secondary)">
+          Witness: ${formatNumber(segwitSavings.witness_bytes)} bytes · Non-witness: ${formatNumber(segwitSavings.non_witness_bytes)} bytes
+        </div>
+      </div>
+      <div class="segwit-bars">
+        <div class="segwit-bar-row">
+          <span class="segwit-bar-label">Actual weight</span>
+          <div class="segwit-bar-track">
+            <div class="segwit-bar-fill actual" style="width:${actualPct}%">${formatNumber(segwitSavings.weight_actual)} WU</div>
+          </div>
+        </div>
+        <div class="segwit-bar-row">
+          <span class="segwit-bar-label">If legacy</span>
+          <div class="segwit-bar-track">
+            <div class="segwit-bar-fill legacy" style="width:${legacyPct}%">${formatNumber(segwitSavings.weight_if_legacy)} WU</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+            }
+
+            // Technical details toggle
+            html += `<div class="card">
+    <div class="tech-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
+      ▶ Show technical details (hex, scripts, witness data)
+    </div>
+    <div class="tech-content">`;
+
+            // Inputs detail
+            (d.vin || []).forEach((inp, i) => {
+                html += `<div class="tech-detail">
+      <div class="tech-label">Input #${i}</div>
+      <pre>TXID: ${inp.txid || '?'}
+VOUT: ${inp.vout ?? '?'}
+Sequence: 0x${(inp.sequence || 0).toString(16).toUpperCase().padStart(8, '0')}
+Input Script Type: ${inp.script_type || '?'}
+ScriptSig ASM: ${inp.script_asm || '(empty)'}${inp.witness ? '\nWitness: ' + JSON.stringify(inp.witness) : ''}${inp.relative_timelock ? '\nRelative Timelock: ' + JSON.stringify(inp.relative_timelock) : ''}</pre>
+    </div>`;
+            });
+
+            // Outputs detail
+            (d.vout || []).forEach((out, i) => {
+                html += `<div class="tech-detail">
+      <div class="tech-label">Output #${i} — ${out.script_type || 'unknown'}</div>
+      <pre>Value: ${out.value_sats} sats
+Address: ${out.address || 'N/A'}
+Script Type: ${out.script_type || '?'}
+Script ASM: ${out.script_asm || '?'}
+ScriptPubKey: ${out.script_pubkey_hex || '?'}${out.op_return_data_hex ? '\nOP_RETURN Data (hex): ' + out.op_return_data_hex + '\nOP_RETURN Data (UTF-8): ' + (out.op_return_data_utf8 || '(binary)') + '\nProtocol: ' + (out.op_return_protocol || 'unknown') : ''}</pre>
+    </div>`;
+            });
+
+            html += '</div></div>';
+            html += '</div>';
+
+            el.innerHTML = html;
+        }
+
+        // Block analysis
+        async function analyzeBlock() {
+            const btn = document.getElementById('btn-block');
+            const blk = document.getElementById('file-blk').files[0];
+            const rev = document.getElementById('file-rev').files[0];
+            const xor = document.getElementById('file-xor').files[0];
+
+            if (!blk || !rev || !xor) {
+                document.getElementById('block-results').innerHTML = '<div class="error-box">⚠️ Please select all three files (blk, rev, xor)</div>';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Analyzing blocks... (this may take a while)';
+
+            try {
+                const form = new FormData();
+                form.append('blk', blk);
+                form.append('rev', rev);
+                form.append('xor', xor);
+
+                const resp = await fetch('/api/analyze-block', {
+                    method: 'POST',
+                    body: form
+                });
+
+                const result = await resp.json();
+                if (!result.ok) {
+                    throw new Error(result.error?.message || 'Block analysis failed');
+                }
+
+                renderBlockResults(result.blocks || []);
+            } catch (e) {
+                document.getElementById('block-results').innerHTML = `<div class="error-box">⚠️ ${e.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📦 Analyze Block';
+            }
+        }
+
+        function renderBlockResults(blocks) {
+            const el = document.getElementById('block-results');
+            if (blocks.length === 0) {
+                el.innerHTML = '<div class="error-box">No blocks parsed.</div>';
+                return;
+            }
+
+            let html = '<div class="results">';
+
+            blocks.forEach((rawBlock, bi) => {
+                const b = typeof rawBlock === 'string' ? JSON.parse(rawBlock) : rawBlock;
+                const bh = b.block_header || {};
+                const stats = b.block_stats || {};
+                const txs = b.transactions || [];
+
+                html += `<div class="card" style="margin-bottom:1.5rem">
+      <div class="card-title">📦 Block ${bh.block_hash ? bh.block_hash.slice(0, 16) + '...' : '#' + bi}</div>
+      <div class="stats-grid">
+        <div class="stat-item"><div class="stat-label">Block Hash</div><div class="stat-value mono" style="font-size:0.65rem;word-break:break-all">${bh.block_hash || '?'}</div></div>
+        <div class="stat-item"><div class="stat-label">BIP34 Height</div><div class="stat-value">${formatNumber(b.coinbase?.bip34_height)}</div></div>
+        <div class="stat-item"><div class="stat-label">Transactions</div><div class="stat-value">${formatNumber(b.tx_count)}</div></div>
+        <div class="stat-item"><div class="stat-label">Total Fees</div><div class="stat-value">${formatSats(stats.total_fees_sats)}</div></div>
+        <div class="stat-item"><div class="stat-label">Avg Fee Rate</div><div class="stat-value">${(stats.avg_fee_rate_sat_vb || 0).toFixed(2)} sat/vB</div></div>
+        <div class="stat-item"><div class="stat-label">Total Weight</div><div class="stat-value">${formatNumber(stats.total_weight)} WU</div></div>
+        <div class="stat-item"><div class="stat-label">Merkle Valid</div><div class="stat-value">${bh.merkle_root_valid ? '✅' : '❌'}</div></div>
+        <div class="stat-item"><div class="stat-label">Timestamp</div><div class="stat-value" style="font-size:0.85rem">${bh.timestamp ? new Date(bh.timestamp * 1000).toUTCString() : '?'}</div></div>
+      </div>`;
+
+                // Script type summary
+                if (stats.script_type_summary) {
+                    html += '<div style="margin-bottom:1rem"><div class="tech-label">Script Types</div><div style="display:flex;gap:0.5rem;flex-wrap:wrap">';
+                    for (const [type, count] of Object.entries(stats.script_type_summary)) {
+                        html += `<div style="display:flex;align-items:center;gap:0.4rem">${scriptBadge(type)} <span style="font-size:0.8rem;color:var(--text-secondary)">${count}</span></div>`;
+                    }
+                    html += '</div></div>';
+                }
+
+                // Transaction list (show first 20, then "show more")
+                const showCount = Math.min(txs.length, 20);
+                html += '<div class="tech-label" style="margin-top:1rem">Transactions</div><div class="block-list">';
+                for (let i = 0; i < showCount; i++) {
+                    const tx = txs[i];
+                    html += `<div class="block-tx-item" onclick="toggleBlockTx(this)">
+        <span class="txid-short">${i === 0 ? '⛏️ ' : ''}${(tx.txid || '?').slice(0, 16)}...</span>
+        <span class="tx-fee">${i === 0 ? 'Coinbase' : formatSats(tx.fee_sats)}</span>
+      </div>
+      <div class="block-tx-expand" id="blk-tx-${bi}-${i}"><pre style="font-size:0.72rem;color:var(--text-secondary);overflow-x:auto">${JSON.stringify(tx, null, 2).slice(0, 2000)}${JSON.stringify(tx, null, 2).length > 2000 ? '\n... (truncated)' : ''}</pre></div>`;
+                }
+                if (txs.length > showCount) {
+                    html += `<div style="text-align:center;padding:0.75rem;color:var(--text-muted);font-size:0.85rem">+ ${txs.length - showCount} more transactions</div>`;
+                }
+                html += '</div></div>';
+            });
+
+            html += '</div>';
+            el.innerHTML = html;
+        }
+
+        function toggleBlockTx(el) {
+            const expand = el.nextElementSibling;
+            if (expand) expand.classList.toggle('open');
+        }
+
+        // Init
+        loadExamples();
+    </script>
+</body>
+
+</html>
