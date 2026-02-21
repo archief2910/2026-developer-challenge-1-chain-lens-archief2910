@@ -709,53 +709,6 @@ input[type="file"]:focus {
   color: #6366f1;
 }
 
-.term-tooltip {
-  position: relative;
-  display: inline-block;
-  cursor: help;
-  border-bottom: 1px dashed #6366f1;
-  color: #6366f1;
-}
-
-.tooltip-text {
-  position: fixed;
-  z-index: 10000;
-  background: #1a2233;
-  border: 1px solid #6366f1;
-  border-radius: 8px;
-  padding: 12px 14px;
-  font-size: 13px;
-  color: #e2e8f0;
-  width: 280px;
-  max-width: 280px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  line-height: 1.5;
-  text-align: left;
-  white-space: normal;
-  word-wrap: break-word;
-  pointer-events: none;
-}
-
-.tooltip-text.show-below::after {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  margin-left: -6px;
-  border: 6px solid transparent;
-  border-bottom-color: #6366f1;
-}
-
-.tooltip-text:not(.show-below)::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-left: -6px;
-  border: 6px solid transparent;
-  border-top-color: #6366f1;
-}
-
 .upload-area {
   border: 2px dashed rgba(99, 102, 241, 0.2);
   border-radius: var(--radius);

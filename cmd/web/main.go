@@ -63,36 +63,6 @@ func main() {
 	}
 }
 
-// handleSPA serves a Single Page Application, serving index.html for non-file routes
-func handleSPA(fs http.FileSystem) http.HandlerFunc {
-	fileServer := http.FileServer(fs)
-	return func(w http.ResponseWriter, r *http.Request) {
-		path := r.URL.Path
-
-		// API routes should not be handled here
-		if strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/fixtures/") {
-			http.NotFound(w, r)
-			return
-		}
-
-		// Try to serve the requested file
-		f, err := fs.Open(path)
-		if err != nil {
-			// File doesn't exist, serve index.html for SPA routing
-			index, err := fs.Open("index.html")
-			if err != nil {
-				http.NotFound(w, r)
-				return
-			}
-			index.Close()
-			r.URL.Path = "/"
-		} else {
-			f.Close()
-		}
-		fileServer.ServeHTTP(w, r)
-	}
-}
-
 func withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -206,7 +176,11 @@ func handleAnalyzeBlock(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Read and return all output JSON files
-	entries, _ := os.ReadDir("out")
+	entries, err := os.ReadDir("out")
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "READ_ERROR", "Failed to read output: "+err.Error())
+		return
+	}
 	var results []json.RawMessage
 	for _, entry := range entries {
 		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".json") {
