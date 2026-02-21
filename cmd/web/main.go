@@ -32,16 +32,27 @@ func main() {
 	mux.HandleFunc("/api/analyze-block", handleAnalyzeBlock)
 
 	// Serve fixture files from the project's fixtures directory
-	// Resolve path relative to the executable's working directory
 	mux.Handle("/fixtures/", http.StripPrefix("/fixtures/", http.FileServer(http.Dir("fixtures"))))
 
-	// Static files from embedded web/ directory
-	webFS, err := fs.Sub(webContent, "web")
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error creating sub-filesystem: %v\n", err)
-		os.Exit(1)
+	// Try to serve React build from frontend/dist, fallback to embedded web
+	reactDistPath := "frontend/dist"
+	if _, err := os.Stat(reactDistPath); err == nil {
+		// React build exists, serve static files
+		fs := http.Dir(reactDistPath)
+		mux.Handle("/", http.FileServer(fs))
+		// Also serve index.html for SPA fallback
+		mux.HandleFunc("/index.html", func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, reactDistPath+"/index.html")
+		})
+	} else {
+		// Fall back to embedded web directory
+		webFS, err := fs.Sub(webContent, "web")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error creating sub-filesystem: %v\n", err)
+			os.Exit(1)
+		}
+		mux.Handle("/", http.FileServer(http.FS(webFS)))
 	}
-	mux.Handle("/", http.FileServer(http.FS(webFS)))
 
 	addr := fmt.Sprintf("127.0.0.1:%s", port)
 	fmt.Printf("http://%s\n", addr)
@@ -49,6 +60,36 @@ func main() {
 	if err := http.ListenAndServe(addr, withCORS(mux)); err != nil {
 		fmt.Fprintf(os.Stderr, "Server error: %v\n", err)
 		os.Exit(1)
+	}
+}
+
+// handleSPA serves a Single Page Application, serving index.html for non-file routes
+func handleSPA(fs http.FileSystem) http.HandlerFunc {
+	fileServer := http.FileServer(fs)
+	return func(w http.ResponseWriter, r *http.Request) {
+		path := r.URL.Path
+
+		// API routes should not be handled here
+		if strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/fixtures/") {
+			http.NotFound(w, r)
+			return
+		}
+
+		// Try to serve the requested file
+		f, err := fs.Open(path)
+		if err != nil {
+			// File doesn't exist, serve index.html for SPA routing
+			index, err := fs.Open("index.html")
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			index.Close()
+			r.URL.Path = "/"
+		} else {
+			f.Close()
+		}
+		fileServer.ServeHTTP(w, r)
 	}
 }
 
