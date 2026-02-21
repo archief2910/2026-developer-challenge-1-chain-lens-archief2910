@@ -60,8 +60,8 @@ A comprehensive Bitcoin transaction analyzer and visualizer that parses raw Bitc
 │             │                                                               │
 │             ▼                                                               │
 │  ┌─────────────────────┐                                                    │
-│  │   JSON Output      │                                                     │
-│  │  (Machine Readable)│                                                     │
+│  │   JSON Output       │                                                    │
+│  │  (Machine Readable) │                                                    │
 │  └─────────────────────┘                                                    │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
