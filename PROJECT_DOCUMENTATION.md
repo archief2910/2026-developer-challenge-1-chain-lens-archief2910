@@ -8,6 +8,13 @@
 
 A comprehensive Bitcoin transaction analyzer and visualizer that parses raw Bitcoin transactions and blocks, providing both machine-checkable JSON output (CLI) and human-friendly explanations (Web UI).
 
+<img width="1919" height="952" alt="image" src="https://github.com/user-attachments/assets/1666dce2-f8a7-4ff1-bec7-fd1e3a3e4beb" />
+<img width="1918" height="938" alt="image" src="https://github.com/user-attachments/assets/96406ae4-11fe-4068-bdf3-c61e61e6d75f" />
+<img width="1873" height="728" alt="image" src="https://github.com/user-attachments/assets/dc387f7a-8980-4859-82ef-715dedddf23b" />
+<img width="1919" height="884" alt="image" src="https://github.com/user-attachments/assets/5069d4b1-c289-4392-a8be-9bbe270a74d7" />
+<img width="1919" height="956" alt="image" src="https://github.com/user-attachments/assets/efd32142-1687-4e1d-ae4a-d716b5a14dec" />
+<img width="1919" height="907" alt="image" src="https://github.com/user-attachments/assets/fb35bc49-de65-4e01-a0ef-ea9bb448af10" />
+
 ---
 
 ## Table of Contents
@@ -28,41 +35,41 @@ A comprehensive Bitcoin transaction analyzer and visualizer that parses raw Bitc
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              Chain Lens                                    │
+│                              Chain Lens                                     │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
-│  ┌─────────────────────┐         ┌─────────────────────┐                 │
-│  │       CLI           │         │      Web UI         │                 │
-│  │  (cmd/cli/main.go)  │         │  (React + Vite)     │                 │
-│  └──────────┬──────────┘         └──────────┬──────────┘                 │
+│  ┌─────────────────────┐         ┌─────────────────────┐                    │
+│  │       CLI           │         │      Web UI         │                    │
+│  │  (cmd/cli/main.go)  │         │  (React + Vite)     │                    │
+│  └──────────┬──────────┘         └──────────┬──────────┘                    │
 │             │                               │                               │
-│             │         ┌────────────────────┴────────────────────┐       │
-│             │         │            Go Backend                    │       │
-│             │         │         (cmd/web/main.go)               │       │
-│             │         │                                            │       │
-│             │         │  ┌─────────────────────────────────────┐ │       │
-│             │         │  │         Internal Packages           │ │       │
-│             │         │  │                                     │ │       │
-│             │         │  │  ┌─────────┐  ┌──────────┐        │ │       │
-│             │         │  │  │analyzer │  │  parser  │        │ │       │
-│             │         │  │  └─────────┘  └──────────┘        │ │       │
-│             │         │  │  ┌─────────┐  ┌──────────┐        │ │       │
-│             │         │  │  │ script  │  │ address  │        │ │       │
-│             │         │  │  └─────────┘  └──────────┘        │ │       │
-│             │         │  │  ┌─────────┐  ┌──────────┐        │ │       │
-│             │         │  │  │ crypto  │  │  block   │        │ │       │
-│             │         │  │  └─────────┘  └──────────┘        │ │       │
-│             │         │  │  ┌─────────┐                       │ │       │
-│             │         │  │  │  types  │                       │ │       │
-│             │         │  │  └─────────┘                       │ │       │
-│             │         │  └─────────────────────────────────────┘ │       │
-│             │         └────────────────────────────────────────────┘       │
-│             │                                                              │
-│             ▼                                                              │
-│  ┌─────────────────────┐                                                   │
-│  │   JSON Output      │                                                   │
-│  │  (Machine Readable)│                                                   │
-│  └─────────────────────┘                                                   │
+│             │         ┌────────────────────┴──────────────────── ┐          │
+│             │         │            Go Backend                    │          │
+│             │         │         (cmd/web/main.go)                │          │
+│             │         │                                          │          │
+│             │         │  ┌─────────────────────────────────────┐ │          │
+│             │         │  │         Internal Packages           │ │          │
+│             │         │  │                                     │ │          │
+│             │         │  │  ┌─────────┐  ┌──────────┐          │ │          │
+│             │         │  │  │analyzer │  │  parser  │          │ │          │
+│             │         │  │  └─────────┘  └──────────┘          │ │          │
+│             │         │  │  ┌─────────┐  ┌──────────┐          │ │          │
+│             │         │  │  │ script  │  │ address  │          │ │          │
+│             │         │  │  └─────────┘  └──────────┘          │ │          │
+│             │         │  │  ┌─────────┐  ┌──────────┐          │ │          │
+│             │         │  │  │ crypto  │  │  block   │          │ │          │
+│             │         │  │  └─────────┘  └──────────┘          │ │          │
+│             │         │  │  ┌─────────┐                        │ │          │
+│             │         │  │  │  types  │                        │ │          │
+│             │         │  │  └─────────┘                        │ │          │
+│             │         │  └─────────────────────────────────────┘ │          │
+│             │         └──────────────────────────────────────────┘          │
+│             │                                                               │
+│             ▼                                                               │
+│  ┌─────────────────────┐                                                    │
+│  │   JSON Output       │                                                    │
+│  │  (Machine Readable) │                                                    │
+│  └─────────────────────┘                                                    │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -99,43 +106,43 @@ A comprehensive Bitcoin transaction analyzer and visualizer that parses raw Bitc
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    Presentation Layer                    │
-│  (React Frontend - User Interface & Visualizations)    │
+│                    Presentation Layer                   │
+│  (React Frontend - User Interface & Visualizations)     │
 └─────────────────────────────────────────────────────────┘
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────┐
-│                    API Layer                             │
-│  (Go HTTP Server - REST Endpoints)                     │
-│  /api/health  /api/analyze  /api/analyze-block         │
+│                    API Layer                            │
+│  (Go HTTP Server - REST Endpoints)                      │
+│  /api/health  /api/analyze  /api/analyze-block          │
 └─────────────────────────────────────────────────────────┘
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────┐
-│                  Business Logic Layer                    │
+│                  Business Logic Layer                   │
 │                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐  │
-│  │   analyzer   │  │    block     │  │  types      │  │
-│  │ Transaction  │  │ Block Parsing│  │ Data Models │  │
-│  │ Analysis    │  │ & Merkle     │  │             │  │
-│  └──────────────┘  └──────────────┘  └─────────────┘  │
+│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐    │
+│  │   analyzer   │  │    block     │  │  types      │    │
+│  │ Transaction  │  │ Block Parsing│  │ Data Models │    │
+│  │ Analysis     │  │ & Merkle     │  │             │    │
+│  └──────────────┘  └──────────────┘  └─────────────┘    │
 └─────────────────────────────────────────────────────────┘
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────┐
-│                   Parsing Layer                          │
+│                   Parsing Layer                         │
 │                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐  │
-│  │   parser     │  │   script     │  │  address    │  │
-│  │ Binary Data │  │ Classification│  │ Derivation  │  │
-│  │ Parsing     │  │ & ASM        │  │             │  │
-│  └──────────────┘  └──────────────┘  └─────────────┘  │
+│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐    │
+│  │   parser     │  │   script     │  │  address    │    │
+│  │ Binary Data  │  │Classification│  │ Derivation  │    │
+│  │ Parsing      │  │ & ASM        │  │             │    │
+│  └──────────────┘  └──────────────┘  └─────────────┘    │
 │                                                         │
-│  ┌──────────────┐  ┌──────────────┐                    │
-│  │   crypto     │  │  opreturn    │                    │
-│  │ Hashing &    │  │  Protocol    │                    │
-│  │ Signatures  │  │  Detection   │                    │
-│  └──────────────┘  └──────────────┘                    │
+│  ┌──────────────┐  ┌──────────────┐                     │
+│  │   crypto     │  │  opreturn    │                     │
+│  │ Hashing &    │  │  Protocol    │                     │
+│  │ Signatures   │  │  Detection   │                     │
+│  └──────────────┘  └──────────────┘                     │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -163,14 +170,14 @@ A Bitcoin transaction is a data structure that transfers value from one party to
 ┌─────────────────────────────────────────────────────────────────┐
 │                    BITCOIN TRANSACTION                          │
 │                                                                 │
-│  ┌──────────────────────┐       ┌──────────────────────┐     │
-│  │       INPUTS        │       │      OUTPUTS         │     │
-│  │  (Money Coming From)│  ──►  │  (Money Going To)    │     │
-│  │                     │       │                      │     │
-│  │  • Previous TX ID   │       │  • Recipient Address │     │
-│  │  • Output Index    │       │  • Amount (satoshis) │     │
-│  │  • Signature       │       │  • Script (Locking)  │     │
-│  └──────────────────────┘       └──────────────────────┘     │
+│  ┌──────────────────────┐        ┌──────────────────────┐       │
+│  │       INPUTS         │        │      OUTPUTS         │       │
+│  │  (Money Coming From) │  ──►   │  (Money Going To)    │       │
+│  │                      │        │                      │       │
+│  │  • Previous TX ID    │        │  • Recipient Address │       │
+│  │  • Output Index      │        │  • Amount (satoshis) │       │
+│  │  • Signature         │        │  • Script (Locking)  │       │
+│  └──────────────────────┘        └──────────────────────┘       │
 │                                                                 │
 │        Total Input - Total Output = FEE (Miner's Reward)        │
 │                                                                 │
@@ -194,18 +201,18 @@ SegWit separates signature ("witness") data from the transaction:
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    LEGACY TRANSACTION                       │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │ Version + Inputs + Outputs + Scripts + Signatures     │   │
-│  └─────────────────────────────────────────────────────┘   │
-│  Full bytes counted for fee                                │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │ Version + Inputs + Outputs + Scripts + Signatures   │    │
+│  └─────────────────────────────────────────────────────┘    │
+│  Full bytes counted for fee                                 │
 └─────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
 │                    SEGWIT TRANSACTION                       │
-│  ┌──────────────────────┐ ┌───────────────────────────┐  │
-│  │ Version + In + Out    │ │ Witness (Signatures)      │  │
-│  └──────────────────────┘ └───────────────────────────┘  │
-│  ✓ Counts 1/4 for weight    ✓ 75% discount             │
+│  ┌──────────────────────┐ ┌───────────────────────────┐     │
+│  │ Version + In + Out   │ │ Witness (Signatures)      │     │
+│  └──────────────────────┘ └───────────────────────────┘     │
+│  ✓ Counts 1/4 for weight    ✓ 75% discount                 |
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -230,8 +237,8 @@ The parser handles low-level binary Bitcoin data:
 ```
 Transaction Binary Format:
 ┌────────┬────────┬────────────┬────────────┬─────────────┬─────────┐
-│ Version│  #In   │  Inputs    │  #Out  │   Outputs   │Locktime│
-│ 4 bytes│VarInt  │ (vin[])    │VarInt   │  (vout[])   │ 4 bytes│
+│ Version│  #In   │  Inputs    │  #Out      │   Outputs   │Locktime │
+│ 4 bytes│VarInt  │ (vin[])    │VarInt      │  (vout[])   │ 4 bytes │
 └────────┴────────┴────────────┴────────────┴─────────────┴─────────┘
          │
          │ SegWit marker & flag (if SegWit)
@@ -239,7 +246,7 @@ Transaction Binary Format:
          ▼
 ┌────────────────────────┐
 │    Witness Data        │ (for each input)
-│ (variable length)     │
+│ (variable length)      │
 └────────────────────────┘
 ```
 
@@ -255,17 +262,17 @@ Classifies Bitcoin scripts into types:
 ```
 Input Script Classification:
 ┌─────────────────────────────────────────────────────────┐
-│                   INPUT CLASSIFICATION                   │
+│                   INPUT CLASSIFICATION                  │
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
-│  prevout script ─────► script.ClassifyOutput()         │
+│  prevout script ─────► script.ClassifyOutput()          │
 │                                                         │
-│    ├─ P2PKH  ─────────► "p2pkh"                       │
-│    ├─ P2SH   ─────────► "p2sh"                        │
-│    ├─ P2WPKH ─────────► "p2wpkh"                      │
-│    ├─ P2WSH  ─────────► "p2wsh"                        │
-│    ├─ P2TR   ─────────► "p2tr_keypath" or             │
-│    │                        "p2tr_scriptpath"          │
+│    ├─ P2PKH  ─────────► "p2pkh"                         │
+│    ├─ P2SH   ─────────► "p2sh"                          │
+│    ├─ P2WPKH ─────────► "p2wpkh"                        │
+│    ├─ P2WSH  ─────────► "p2wsh"                         │
+│    ├─ P2TR   ─────────► "p2tr_keypath" or               │
+│    │                        "p2tr_scriptpath"           │
 │    └─ OP_RETURN ─────────► "unknown"                    │
 │                                                         │
 │  witness data ──────► Additional classification         │
@@ -279,7 +286,7 @@ Derives human-readable Bitcoin addresses:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│              ADDRESS DERIVATION FLOW                     │
+│              ADDRESS DERIVATION FLOW                    |
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
 │  scriptPubKey Hex                                       │
@@ -291,29 +298,29 @@ Derives human-readable Bitcoin addresses:
 │  └──────┬───────┘                                       │
 │         │                                               │
 │         ▼ Check Pattern                                 │
-│  ┌──────────────────────────────────────────┐          │
-│  │ 25 bytes: OP_DUP OP_HASH160 <20> OP...  │ ─► P2PKH │
-│  │ 23 bytes: OP_HASH160 <20> OP_EQUAL       │ ─► P2SH  │
-│  │ 22 bytes: OP_0 <20>                      │ ─► P2WPKH│
-│  │ 34 bytes: OP_0 <32>                      │ ─► P2WSH │
-│  │ 34 bytes: OP_1 <32>                      │ ─► P2TR  │
-│  └──────────────────────────────────────────┘          │
+│  ┌──────────────────────────────────────────┐           │
+│  │ 25 bytes: OP_DUP OP_HASH160 <20> OP...   | ─► P2PKH  │
+│  │ 23 bytes: OP_HASH160 <20> OP_EQUAL       │ ─► P2SH   │
+│  │ 22 bytes: OP_0 <20>                      │ ─► P2WPKH │
+│  │ 34 bytes: OP_0 <32>                      │ ─► P2WSH  │
+│  │ 34 bytes: OP_1 <32>                      │ ─► P2TR   │
+│  └──────────────────────────────────────────┘           │
 │         │                                               │
 │         ▼                                               │
-│  ┌──────────────────────────────────────────┐          │
-│  │ Base58Check (P2PKH/P2SH)                 │          │
-│  │ Version + Payload + Checksum → Base58      │          │
-│  └──────────────────────────────────────────┘          │
+│  ┌──────────────────────────────────────────┐           │
+│  │ Base58Check (P2PKH/P2SH)                 │           │
+│  │ Version + Payload + Checksum → Base58    │           │
+│  └──────────────────────────────────────────┘           │
 │         │                                               │
 │         ▼                                               │
-│  ┌──────────────────────────────────────────┐          │
-│  │ Bech32/Bech32m (SegWit)                  │          │
-│  │ HRP + 1 + data5bits + checksum → Bech32  │          │
-│  └──────────────────────────────────────────┘          │
+│  ┌──────────────────────────────────────────┐           │
+│  │ Bech32/Bech32m (SegWit)                  │           │
+│  │ HRP + 1 + data5bits + checksum → Bech32  │           │
+│  └──────────────────────────────────────────┘           │
 │         │                                               │
 │         ▼                                               │
-│  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"  (P2PKH)      │
-│  "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq" (P2WPKH)│
+│  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"  (P2PKH)          │
+│  "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq" (P2WPKH)  │
 │                                                         │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -328,28 +335,28 @@ Handles Bitcoin's hash algorithms:
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
 │  TXID (Transaction ID)                                  │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ doubleSHA256(legacy_serialization)             │   │
-│  │ SHA256(SHA256(data)) → reversed_hex           │   │
-│  └─────────────────────────────────────────────────┘   │
+│  ┌─────────────────────────────────────────────────┐    │
+│  │ doubleSHA256(legacy_serialization)              │    │
+│  │ SHA256(SHA256(data)) → reversed_hex             │    │
+│  └─────────────────────────────────────────────────┘    │
 │                                                         │
-│  WTXID (Witness Transaction ID)                        │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ doubleSHA256(full_serialization_with_witness)  │   │
-│  │ → reversed_hex                                 │   │
-│  └─────────────────────────────────────────────────┘   │
+│  WTXID (Witness Transaction ID)                         │
+│  ┌─────────────────────────────────────────────────┐    │
+│  │ doubleSHA256(full_serialization_with_witness)   │    │
+│  │ → reversed_hex                                  │    │
+│  └─────────────────────────────────────────────────┘    │
 │                                                         │
 │  HASH160 (Address Generation)                           │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ RIPEMD160(SHA256(data))                       │   │
-│  │ → 20-byte hash used in addresses              │   │
-│  └─────────────────────────────────────────────────┘   │
+│  ┌─────────────────────────────────────────────────┐    │
+│  │ RIPEMD160(SHA256(data))                         │    │
+│  │ → 20-byte hash used in addresses                │    │
+│  └─────────────────────────────────────────────────┘    │
 │                                                         │
-│  Merkle Root                                           │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ All tx hashes → paired → hashed → repeated     │   │
-│  │ until single root (merkle root)                │   │
-│  └─────────────────────────────────────────────────┘   │
+│  Merkle Root                                            │
+│  ┌─────────────────────────────────────────────────┐    │
+│  │ All tx hashes → paired → hashed → repeated      │    │
+│  │ until single root (merkle root)                 │    │
+│  └─────────────────────────────────────────────────┘    │
 │                                                         │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -361,23 +368,23 @@ Parses raw Bitcoin block files:
 ```
 Block Files:
 ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│   blk*.dat      │  │   rev*.dat      │  │   xor.dat      │
-│ (Block Data)    │  │ (Undo Data)     │  │ (XOR Key)      │
+│   blk*.dat      │  │   rev*.dat      │  │   xor.dat       │
+│ (Block Data)    │  │ (Undo Data)     │  │ (XOR Key)       │
 └────────┬────────┘  └────────┬────────┘  └────────┬────────┘
          │                     │                    │
          ▼                     ▼                    ▼
 ┌─────────────────────────────────────────────────────────┐
-│                    PARSING                             │
+│                    PARSING                              │
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
-│  1. XOR-decode block & undo data                       │
-│  2. Parse block header (80 bytes)                      │
-│     • Version, PrevBlockHash, MerkleRoot               │
-│     • Timestamp, Bits, Nonce                          │
-│  3. Parse transactions                                 │
-│  4. Parse undo data (prevouts for each input)         │
-│  5. Compute & verify merkle root                       │
-│  6. Extract coinbase (first tx)                        │
+│  1. XOR-decode block & undo data                        │
+│  2. Parse block header (80 bytes)                       │
+│     • Version, PrevBlockHash, MerkleRoot                │
+│     • Timestamp, Bits, Nonce                            │
+│  3. Parse transactions                                  │
+│  4. Parse undo data (prevouts for each input)           │
+│  5. Compute & verify merkle root                        │
+│  6. Extract coinbase (first tx)                         │
 │                                                         │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -405,26 +412,26 @@ User Input (fixture JSON)
          │
          ▼
 ┌───────────────────┐
-│  Match Prevouts  │ ◄── Build map of previous outputs
-│  (analyzer)      │
+│  Match Prevouts   │ ◄── Build map of previous outputs
+│  (analyzer)       │
 └────────┬──────────┘
          │
          ▼
 ┌───────────────────┐
-│  Analyze Inputs  │ ◄── Script classification, addresses
-│  & Outputs       │
+│  Analyze Inputs   │ ◄── Script classification, addresses
+│  & Outputs        │
 └────────┬──────────┘
          │
          ▼
 ┌───────────────────┐
-│  Compute Fees    │ ◄── Total Input - Total Output
-│  & Metrics       │
+│  Compute Fees     │ ◄── Total Input - Total Output
+│  & Metrics        │
 └────────┬──────────┘
          │
          ▼
 ┌───────────────────┐
 │  Generate JSON    │ ◄── AnalysisResult struct
-│  Output          │
+│  Output           │
 └────────┬──────────┘
          │
          ▼
@@ -438,14 +445,14 @@ User Input (fixture JSON)
 
 ```
 ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
-│   Browser    │ ──► │  Go HTTP     │ ──► │  Analyzer   │
-│  (React UI)  │      │  Server      │      │  Package    │
+│   Browser    │ ──►  │  Go HTTP     │ ──►  │  Analyzer    │
+│  (React UI)  │      │  Server      │      │  Package     │
 └──────────────┘      └──────────────┘      └──────────────┘
        │                    │                     │
        │ JSON Request       │                     │
        │ ─────────────►     │                     │
        │                    │ Parse JSON          │
-       │                    │ ──────────────►      │
+       │                    │ ──────────────►     │
        │                    │                     │ Analyze
        │                    │                     │ ─────────►
        │                    │                     │
