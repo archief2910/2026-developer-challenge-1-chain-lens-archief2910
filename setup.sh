@@ -4,22 +4,23 @@ set -euo pipefail
 ###############################################################################
 # setup.sh — Install project dependencies
 #
-# Add your install commands below (e.g., npm install, pip install, cargo build).
 # This script is run once before grading to set up the environment.
+# It installs Go, Node.js, and builds all required binaries.
 ###############################################################################
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
 
 # Decompress block fixtures if not already present
 for gz in "$SCRIPT_DIR"/fixtures/blocks/*.dat.gz; do
   dat="${gz%.gz}"
-  if [[ ! -f "$dat" ]]; then
+  if [[ -f "$gz" && ! -f "$dat" ]]; then
     echo "Decompressing $(basename "$gz")..."
     gunzip -k "$gz"
   fi
 done
 
-# Ensure Go is available — install if missing or too old
+# Install Go if not present
 REQUIRED_GO="1.23.0"
 
 install_go() {
@@ -43,19 +44,55 @@ else
   install_go
 fi
 
-# Build the CLI binary for the current platform (Linux on CI)
-echo "Building CLI binary..."
-cd "$SCRIPT_DIR"
+# Ensure PATH includes Go
+export PATH="/usr/local/go/bin:$PATH"
+
+# Install Node.js if not present
+REQUIRED_NODE="18.0.0"
+
+install_node() {
+  echo "Installing Node.js ${REQUIRED_NODE}..."
+  local arch
+  arch="$(dpkg --print-architecture 2>/dev/null || echo x64)"
+  local tarball="node-v${REQUIRED_NODE}-linux-${arch}.tar.xz"
+  local url="https://nodejs.org/dist/v${REQUIRED_NODE}/${tarball}"
+
+  curl -fsSL "$url" -o "/tmp/${tarball}"
+  sudo tar -C /usr/local --strip-components=1 -xJf "/tmp/${tarball}"
+  rm -f "/tmp/${tarball}"
+  echo "Node.js $(node --version) installed"
+}
+
+if command -v node &>/dev/null; then
+  echo "Found Node.js $(node --version)"
+else
+  install_node
+fi
+
+# Build directories
 mkdir -p bin
 
-# Remove any pre-existing Windows binary to avoid confusion
-rm -f bin/cli.exe 2>/dev/null || true
-
-# Ensure go.mod is tidy (required when runner Go version differs from go.mod)
+# Build CLI
+echo "Building CLI..."
 go mod tidy
-
 go build -o bin/cli ./cmd/cli
 chmod +x bin/cli
-echo "CLI binary built successfully: bin/cli"
+
+# Build web server
+echo "Building web server..."
+go build -o bin/web ./cmd/web
+chmod +x bin/web
+
+# Install frontend dependencies
+echo "Installing frontend dependencies..."
+cd frontend
+npm install
+cd "$SCRIPT_DIR"
+
+# Build frontend
+echo "Building frontend..."
+cd frontend
+npm run build
+cd "$SCRIPT_DIR"
 
 echo "Setup complete"
