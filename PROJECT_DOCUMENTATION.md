@@ -8,6 +8,13 @@
 
 A comprehensive Bitcoin transaction analyzer and visualizer that parses raw Bitcoin transactions and blocks, providing both machine-checkable JSON output (CLI) and human-friendly explanations (Web UI).
 
+<img width="1919" height="952" alt="image" src="https://github.com/user-attachments/assets/1666dce2-f8a7-4ff1-bec7-fd1e3a3e4beb" />
+<img width="1918" height="938" alt="image" src="https://github.com/user-attachments/assets/96406ae4-11fe-4068-bdf3-c61e61e6d75f" />
+<img width="1873" height="728" alt="image" src="https://github.com/user-attachments/assets/dc387f7a-8980-4859-82ef-715dedddf23b" />
+<img width="1919" height="884" alt="image" src="https://github.com/user-attachments/assets/5069d4b1-c289-4392-a8be-9bbe270a74d7" />
+<img width="1919" height="956" alt="image" src="https://github.com/user-attachments/assets/efd32142-1687-4e1d-ae4a-d716b5a14dec" />
+<img width="1919" height="907" alt="image" src="https://github.com/user-attachments/assets/fb35bc49-de65-4e01-a0ef-ea9bb448af10" />
+
 ---
 
 ## Table of Contents
